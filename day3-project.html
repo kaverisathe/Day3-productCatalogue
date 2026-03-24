@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Daily Dev Project — Day 3</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #f0ece3;
+    --ink: #1c1917;
+    --accent: #c84b31;
+    --accent2: #2d5a8e;
+    --accent3: #3d7a4f;
+    --muted: #78716c;
+    --surface: #ffffff;
+    --border: #d6cfc4;
+    --soft: #e8e2d9;
+    --java: #c84b31;
+    --angular: #c84b31;
+    --route: #2d5a8e;
+    --db: #3d7a4f;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Crimson Pro', Georgia, serif;
+    min-height: 100vh;
+    padding: 0;
+    position: relative;
+  }
+
+  /* Newspaper column lines */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent calc(33.33% - 1px),
+      rgba(28,25,23,0.06) calc(33.33% - 1px),
+      rgba(28,25,23,0.06) 33.33%
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 48px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Masthead ── */
+  .masthead {
+    border-top: 5px solid var(--ink);
+    border-bottom: 3px double var(--ink);
+    padding: 16px 0;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .masthead-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    letter-spacing: 4px;
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .masthead-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.8;
+    letter-spacing: 1px;
+  }
+
+  .edition-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--ink);
+    padding: 6px 0;
+    margin-bottom: 32px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .edition-day {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 3px 10px;
+    font-weight: 500;
+    letter-spacing: 3px;
+  }
+
+  /* ── Main headline ── */
+  .headline-block {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 24px;
+    margin-bottom: 28px;
+  }
+
+  .kicker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .kicker::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.3;
+  }
+
+  .headline {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    line-height: 0.9;
+    color: var(--ink);
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+
+  .headline span { color: var(--accent2); }
+
+  .subhead {
+    font-size: 20px;
+    font-style: italic;
+    color: var(--muted);
+    line-height: 1.5;
+    max-width: 640px;
+    border-left: 3px solid var(--accent);
+    padding-left: 16px;
+  }
+
+  /* ── Tech tags ── */
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 20px 0 0;
+  }
+
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    border: 1px solid currentColor;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .t-java    { color: var(--java);    border-color: var(--java); }
+  .t-angular { color: var(--angular); border-color: var(--angular); }
+  .t-route   { color: var(--route);   border-color: var(--route); }
+  .t-db      { color: var(--db);      border-color: var(--db); }
+
+  /* ── Two column layout ── */
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    margin-bottom: 28px;
+  }
+
+  .col-left  { padding-right: 24px; border-right: 1px solid var(--border); }
+  .col-right { padding-left: 24px; }
+
+  @media (max-width: 640px) {
+    .columns { grid-template-columns: 1fr; }
+    .col-left { padding-right: 0; border-right: none; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 20px; }
+    .col-right { padding-left: 0; }
+    .headline { font-size: 48px; }
+    .masthead-title { font-size: 36px; }
+  }
+
+  .col-head {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--ink);
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+  }
+
+  /* Concept chips in columns */
+  .concept-list { list-style: none; }
+
+  .concept-list li {
+    display: flex;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px dotted var(--border);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  .concept-list li:last-child { border-bottom: none; }
+
+  .concept-list .bullet {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 3px;
+    letter-spacing: 1px;
+  }
+
+  .concept-list strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* ── Sections (accordions) ── */
+  .section {
+    border-top: 2px solid var(--ink);
+    margin-bottom: 0;
+    animation: fadeIn 0.4s ease both;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section:nth-child(2) { animation-delay: 0.05s; }
+  .section:nth-child(3) { animation-delay: 0.1s; }
+  .section:nth-child(4) { animation-delay: 0.15s; }
+  .section:nth-child(5) { animation-delay: 0.2s; }
+
+  .sec-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .sec-header:hover .sec-title { color: var(--accent); }
+
+  .sec-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--border);
+    line-height: 1;
+    flex-shrink: 0;
+    width: 36px;
+  }
+
+  .section.open .sec-num { color: var(--accent); }
+
+  .sec-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 2px;
+    color: var(--ink);
+    flex: 1;
+    transition: color 0.15s;
+  }
+
+  .chevron {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    transition: transform 0.3s;
+  }
+
+  .section.open .chevron { transform: rotate(180deg); }
+
+  .sec-body {
+    display: none;
+    padding: 0 0 28px 52px;
+  }
+
+  .section.open .sec-body { display: block; }
+
+  /* ── Code ── */
+  pre {
+    background: var(--ink);
+    color: #e8e2d9;
+    border-radius: 4px;
+    padding: 20px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 12px 0 20px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .kw  { color: #f4a261; }
+  .cls { color: #90c8f0; }
+  .str { color: #95d5a0; }
+  .cmt { color: #6b6560; font-style: italic; }
+  .ann { color: #f4c542; }
+  .num { color: #c8a0e0; }
+  .fn  { color: #80cbc4; }
+  .tag-h { color: #f08080; }
+  .attr  { color: #90c8f0; }
+  .val   { color: #95d5a0; }
+
+  .file-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 20px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .file-label::before { content: '▸ '; color: var(--accent); }
+
+  p.body-text {
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+
+  p.body-text strong { font-weight: 600; }
+  p.body-text em { font-style: italic; color: var(--muted); }
+
+  /* Route diagram */
+  .route-diagram {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--route);
+    padding: 20px;
+    border-radius: 4px;
+    margin: 16px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 2;
+  }
+
+  .route-url { color: var(--route); font-weight: 500; }
+  .route-arrow { color: var(--muted); margin: 0 8px; }
+  .route-comp { color: var(--accent); }
+  .route-note { color: var(--muted); font-size: 11px; font-style: italic; }
+
+  ul.body-list { padding-left: 20px; margin-bottom: 14px; }
+  ul.body-list li { font-size: 15px; line-height: 2; color: var(--ink); }
+  ul.body-list li strong { font-weight: 600; }
+
+  /* Pull quote */
+  .pull-quote {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 22px;
+    color: var(--accent2);
+    border-top: 2px solid var(--accent2);
+    border-bottom: 2px solid var(--accent2);
+    padding: 16px 0;
+    margin: 24px 0;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  /* Footer */
+  .footer {
+    border-top: 3px double var(--ink);
+    margin-top: 40px;
+    padding-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .footer-left {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .footer-next {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--accent);
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- Masthead -->
+  <div class="masthead">
+    <div class="masthead-title">DAILY DEV</div>
+    <div class="masthead-meta">
+      VOL. 1 — ISSUE 3<br/>
+      FULL STACK CHALLENGE<br/>
+      JAVA + ANGULAR SERIES
+    </div>
+  </div>
+  <div class="edition-bar">
+    <span class="edition-day">DAY 03</span>
+    <span>Angular Routing & Spring REST</span>
+    <span>Intermediate Level</span>
+    <span>Est. 2–3 hrs</span>
+  </div>
+
+  <!-- Headline -->
+  <div class="headline-block">
+    <div class="kicker">Today's Project</div>
+    <div class="headline">Navigate<br/><span>Your App</span></div>
+    <p class="subhead">
+      Build a multi-page Product Catalogue — master Angular routing with path variables,
+      lazy loading, and Spring REST endpoints that respond to dynamic URL segments.
+    </p>
+    <div class="tag-row">
+      <span class="tag t-java">Java 21 + Spring Boot 3.3</span>
+      <span class="tag t-angular">Angular 18</span>
+      <span class="tag t-route">Angular Router</span>
+      <span class="tag t-db">Oracle JPA + SEQUENCE</span>
+    </div>
+  </div>
+
+  <!-- Two columns: What you build / What you learn -->
+  <div class="columns">
+    <div class="col-left">
+      <div class="col-head">What You Build</div>
+      <p class="body-text">
+        A <strong>Product Catalogue</strong> with three pages:
+        a product list, a product detail page, and a not-found page.
+        Each product has its own URL like <em>/products/3</em>.
+        Click a product → Angular navigates to the detail page →
+        Angular reads the ID from the URL → calls Spring REST →
+        Spring fetches from DB by ID → detail renders.
+      </p>
+      <div class="route-diagram">
+        <div><span class="route-url">/</span><span class="route-arrow">→</span><span class="route-comp">HomeComponent</span></div>
+        <div><span class="route-url">/products</span><span class="route-arrow">→</span><span class="route-comp">ProductListComponent</span></div>
+        <div><span class="route-url">/products/:id</span><span class="route-arrow">→</span><span class="route-comp">ProductDetailComponent</span></div>
+        <div><span class="route-url">/**</span><span class="route-arrow">→</span><span class="route-comp">NotFoundComponent</span></div>
+      </div>
+    </div>
+    <div class="col-right">
+      <div class="col-head">What You Learn</div>
+      <ul class="concept-list">
+        <li>
+          <span class="bullet">01</span>
+          <span><strong>Angular Router setup</strong> — provideRouter(), Routes array, RouterOutlet</span>
+        </li>
+        <li>
+          <span class="bullet">02</span>
+          <span><strong>Path variables in Angular</strong> — ActivatedRoute, paramMap, inject()</span>
+        </li>
+        <li>
+          <span class="bullet">03</span>
+          <span><strong>Lazy loading routes</strong> — loadComponent() for performance</span>
+        </li>
+        <li>
+          <span class="bullet">04</span>
+          <span><strong>Spring @PathVariable</strong> — /api/products/{id} endpoints</span>
+        </li>
+        <li>
+          <span class="bullet">05</span>
+          <span><strong>RouterLink & navigation</strong> — [routerLink], router.navigate()</span>
+        </li>
+        <li>
+          <span class="bullet">06</span>
+          <span><strong>HTTP 404 handling</strong> — ResponseEntity + Optional in Spring</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Section 1: Spring Backend -->
+  <div class="section open">
+    <div class="sec-header" onclick="toggle(this)">
+      <div class="sec-num">01</div>
+      <div class="sec-title">Java — REST with @PathVariable</div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="sec-body">
+      <p class="body-text">
+        The key Spring concept today is <strong>@PathVariable</strong> — it extracts a value
+        directly from the URL path. When Angular calls <em>/api/products/5</em>, Spring reads
+        the <em>5</em> and passes it to your method as a parameter automatically.
+      </p>
+
+      <div class="file-label">Product.java — Entity</div>
+      <pre><span class="ann">@Entity</span>
+<span class="ann">@Table</span>(name <span class="op">=</span> <span class="str">"PRODUCTS"</span>)
+<span class="kw">public class</span> <span class="cls">Product</span> {
+
+    <span class="ann">@Id</span>
+    <span class="ann">@GeneratedValue</span>(strategy <span class="op">=</span> GenerationType.<span class="var">SEQUENCE</span>, generator <span class="op">=</span> <span class="str">"prod_seq"</span>)
+    <span class="ann">@SequenceGenerator</span>(name <span class="op">=</span> <span class="str">"prod_seq"</span>, sequenceName <span class="op">=</span> <span class="str">"PRODUCT_SEQ"</span>, allocationSize <span class="op">=</span> <span class="num">1</span>)
+    <span class="kw">private</span> <span class="cls">Long</span> id;
+
+    <span class="ann">@Column</span>(nullable <span class="op">=</span> <span class="num">false</span>)
+    <span class="kw">private</span> <span class="cls">String</span> name;
+
+    <span class="ann">@Column</span>(columnDefinition <span class="op">=</span> <span class="str">"CLOB"</span>)   <span class="cmt">// Oracle: use CLOB not TEXT</span>
+    <span class="kw">private</span> <span class="cls">String</span> description;
+
+    <span class="ann">@Column</span>(nullable <span class="op">=</span> <span class="num">false</span>)
+    <span class="kw">private</span> <span class="cls">BigDecimal</span> price;
+
+    <span class="kw">private</span> <span class="cls">String</span> category;
+    <span class="kw">private</span> <span class="cls">String</span> imageUrl;
+
+    <span class="cmt">// Getters & Setters (or Lombok @Data)</span>
+}</pre>
+
+      <div class="file-label">ProductController.java</div>
+      <pre><span class="ann">@RestController</span>
+<span class="ann">@RequestMapping</span>(<span class="str">"/api/products"</span>)
+<span class="ann">@CrossOrigin</span>(origins <span class="op">=</span> <span class="str">"http://localhost:4200"</span>)
+<span class="kw">public class</span> <span class="cls">ProductController</span> {
+
+    <span class="kw">private final</span> <span class="cls">ProductRepository</span> repo;
+
+    <span class="cmt">// GET /api/products — returns all products</span>
+    <span class="ann">@GetMapping</span>
+    <span class="kw">public</span> <span class="cls">List</span>&lt;<span class="cls">Product</span>&gt; <span class="fn">getAll</span>() {
+        <span class="kw">return</span> repo.<span class="fn">findAll</span>();
+    }
+
+    <span class="cmt">// GET /api/products/5 — @PathVariable extracts "5" from the URL</span>
+    <span class="ann">@GetMapping</span>(<span class="str">"/{id}"</span>)
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">Product</span>&gt; <span class="fn">getById</span>(<span class="ann">@PathVariable</span> <span class="cls">Long</span> id) {
+        <span class="kw">return</span> repo.<span class="fn">findById</span>(id)
+            .map(<span class="cls">ResponseEntity</span>::<span class="fn">ok</span>)              <span class="cmt">// found → 200 OK</span>
+            .orElse(<span class="cls">ResponseEntity</span>.<span class="fn">notFound</span>().<span class="fn">build</span>()); <span class="cmt">// not found → 404</span>
+    }
+
+    <span class="cmt">// GET /api/products/category/electronics</span>
+    <span class="ann">@GetMapping</span>(<span class="str">"/category/{category}"</span>)
+    <span class="kw">public</span> <span class="cls">List</span>&lt;<span class="cls">Product</span>&gt; <span class="fn">getByCategory</span>(<span class="ann">@PathVariable</span> <span class="cls">String</span> category) {
+        <span class="kw">return</span> repo.<span class="fn">findByCategory</span>(category);
+    }
+}</pre>
+
+      <div class="pull-quote">"@PathVariable is how your URL becomes a method parameter — the bridge between REST and Java."</div>
+
+      <div class="file-label">DataSeeder.java — Seeds sample data on startup</div>
+      <pre><span class="ann">@Component</span>
+<span class="kw">public class</span> <span class="cls">DataSeeder</span> <span class="kw">implements</span> <span class="cls">CommandLineRunner</span> {
+
+    <span class="kw">private final</span> <span class="cls">ProductRepository</span> repo;
+
+    <span class="ann">@Override</span>
+    <span class="kw">public void</span> <span class="fn">run</span>(<span class="cls">String</span>... args) {
+        <span class="kw">if</span> (repo.<span class="fn">count</span>() <span class="op">==</span> <span class="num">0</span>) {  <span class="cmt">// only seed if empty</span>
+            repo.<span class="fn">saveAll</span>(<span class="cls">List</span>.<span class="fn">of</span>(
+                <span class="kw">new</span> <span class="cls">Product</span>(<span class="num">null</span>, <span class="str">"Laptop Pro"</span>, <span class="str">"Powerful dev machine"</span>,
+                             <span class="kw">new</span> <span class="cls">BigDecimal</span>(<span class="str">"1299.99"</span>), <span class="str">"Electronics"</span>, <span class="str">"/img/laptop.jpg"</span>),
+                <span class="kw">new</span> <span class="cls">Product</span>(<span class="num">null</span>, <span class="str">"Mechanical Keyboard"</span>, <span class="str">"Clicky and satisfying"</span>,
+                             <span class="kw">new</span> <span class="cls">BigDecimal</span>(<span class="str">"149.99"</span>), <span class="str">"Electronics"</span>, <span class="str">"/img/keyboard.jpg"</span>),
+                <span class="kw">new</span> <span class="cls">Product</span>(<span class="num">null</span>, <span class="str">"Coffee Mug"</span>, <span class="str">"Keeps your coffee hot"</span>,
+                             <span class="kw">new</span> <span class="cls">BigDecimal</span>(<span class="str">"24.99"</span>), <span class="str">"Kitchen"</span>, <span class="str">"/img/mug.jpg"</span>)
+            ));
+        }
+    }
+}</pre>
+    </div>
+  </div>
+
+  <!-- Section 2: Angular Router -->
+  <div class="section open">
+    <div class="sec-header" onclick="toggle(this)">
+      <div class="sec-num">02</div>
+      <div class="sec-title">Angular 18 — Router Setup & Lazy Loading</div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="sec-body">
+      <p class="body-text">
+        Angular Router maps URL paths to components. In Angular 18 standalone, you define routes
+        as an array and pass them to <strong>provideRouter()</strong> in main.ts — no RouterModule needed.
+        <strong>Lazy loading</strong> means a component's code is only downloaded when the user
+        actually navigates to that route — faster initial load.
+      </p>
+
+      <div class="file-label">app.routes.ts — Route definitions</div>
+      <pre><span class="kw">import</span> { <span class="cls">Routes</span> } <span class="kw">from</span> <span class="str">'@angular/router'</span>;
+
+<span class="kw">export const</span> routes: <span class="cls">Routes</span> = [
+  {
+    path: <span class="str">''</span>,
+    <span class="fn">loadComponent</span>: () <span class="op">=></span> <span class="kw">import</span>(<span class="str">'./home/home.component'</span>)
+      .<span class="fn">then</span>(m <span class="op">=></span> m.<span class="cls">HomeComponent</span>)     <span class="cmt">// lazy loaded</span>
+  },
+  {
+    path: <span class="str">'products'</span>,
+    <span class="fn">loadComponent</span>: () <span class="op">=></span> <span class="kw">import</span>(<span class="str">'./products/product-list.component'</span>)
+      .<span class="fn">then</span>(m <span class="op">=></span> m.<span class="cls">ProductListComponent</span>)
+  },
+  {
+    path: <span class="str">'products/:id'</span>,              <span class="cmt">// :id is the path variable</span>
+    <span class="fn">loadComponent</span>: () <span class="op">=></span> <span class="kw">import</span>(<span class="str">'./products/product-detail.component'</span>)
+      .<span class="fn">then</span>(m <span class="op">=></span> m.<span class="cls">ProductDetailComponent</span>)
+  },
+  {
+    path: <span class="str">'**'</span>,                          <span class="cmt">// wildcard — catches unknown URLs</span>
+    <span class="fn">loadComponent</span>: () <span class="op">=></span> <span class="kw">import</span>(<span class="str">'./not-found/not-found.component'</span>)
+      .<span class="fn">then</span>(m <span class="op">=></span> m.<span class="cls">NotFoundComponent</span>)
+  }
+];
+</pre>
+
+      <div class="file-label">main.ts — wire up router</div>
+      <pre><span class="kw">import</span> { <span class="fn">bootstrapApplication</span> } <span class="kw">from</span> <span class="str">'@angular/platform-browser'</span>;
+<span class="kw">import</span> { <span class="fn">provideRouter</span>, <span class="fn">withComponentInputBinding</span> } <span class="kw">from</span> <span class="str">'@angular/router'</span>;
+<span class="kw">import</span> { <span class="fn">provideHttpClient</span> } <span class="kw">from</span> <span class="str">'@angular/common/http'</span>;
+<span class="kw">import</span> { routes } <span class="kw">from</span> <span class="str">'./app/app.routes'</span>;
+<span class="kw">import</span> { <span class="cls">AppComponent</span> } <span class="kw">from</span> <span class="str">'./app/app.component'</span>;
+
+<span class="fn">bootstrapApplication</span>(<span class="cls">AppComponent</span>, {
+  providers: [
+    <span class="fn">provideRouter</span>(routes, <span class="fn">withComponentInputBinding</span>()),
+    <span class="cmt">// withComponentInputBinding() lets you receive :id as @Input() directly!</span>
+    <span class="fn">provideHttpClient</span>()
+  ]
+});</pre>
+
+      <div class="file-label">app.component.ts — router outlet</div>
+      <pre><span class="ann">@Component</span>({
+  selector: <span class="str">'app-root'</span>,
+  standalone: <span class="num">true</span>,
+  imports: [<span class="cls">RouterOutlet</span>, <span class="cls">RouterLink</span>],
+  template: <span class="str">`
+    &lt;nav&gt;
+      &lt;a routerLink="/"&gt;Home&lt;/a&gt;
+      &lt;a routerLink="/products"&gt;Products&lt;/a&gt;
+    &lt;/nav&gt;
+
+    &lt;router-outlet /&gt;
+    &lt;!-- ↑ Angular renders the matched component here --&gt;
+  `</span>
+})
+<span class="kw">export class</span> <span class="cls">AppComponent</span> { }</pre>
+    </div>
+  </div>
+
+  <!-- Section 3: Reading path params -->
+  <div class="section open">
+    <div class="sec-header" onclick="toggle(this)">
+      <div class="sec-num">03</div>
+      <div class="sec-title">Angular — Reading :id from the URL</div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="sec-body">
+      <p class="body-text">
+        When the user visits <em>/products/5</em>, Angular puts <strong>5</strong> into the route's
+        parameter map. There are two modern ways to read it in Angular 18 — via
+        <strong>ActivatedRoute</strong> or directly as an <strong>@Input()</strong>
+        (requires <em>withComponentInputBinding()</em> in main.ts).
+      </p>
+
+      <div class="file-label">product-detail.component.ts — two ways to read :id</div>
+      <pre><span class="ann">@Component</span>({
+  selector: <span class="str">'app-product-detail'</span>,
+  standalone: <span class="num">true</span>,
+  imports: [<span class="cls">CommonModule</span>, <span class="cls">RouterLink</span>],
+  templateUrl: <span class="str">'./product-detail.component.html'</span>
+})
+<span class="kw">export class</span> <span class="cls">ProductDetailComponent</span> <span class="kw">implements</span> <span class="cls">OnInit</span> {
+
+  <span class="kw">private</span> http  <span class="op">=</span> <span class="fn">inject</span>(<span class="cls">HttpClient</span>);
+  <span class="kw">private</span> route <span class="op">=</span> <span class="fn">inject</span>(<span class="cls">ActivatedRoute</span>);
+  <span class="kw">private</span> API   <span class="op">=</span> <span class="str">'http://localhost:8080/api/products'</span>;
+
+  product  <span class="op">=</span> <span class="fn">signal</span>&lt;<span class="kw">any</span> | <span class="num">null</span>&gt;(<span class="num">null</span>);
+  loading  <span class="op">=</span> <span class="fn">signal</span>(<span class="num">true</span>);
+  notFound <span class="op">=</span> <span class="fn">signal</span>(<span class="num">false</span>);
+
+  <span class="fn">ngOnInit</span>() {
+    <span class="cmt">// METHOD 1 — ActivatedRoute (always works)</span>
+    <span class="kw">this</span>.route.paramMap.<span class="fn">subscribe</span>(params <span class="op">=></span> {
+      <span class="kw">const</span> id <span class="op">=</span> params.<span class="fn">get</span>(<span class="str">'id'</span>);    <span class="cmt">// reads ":id" from URL</span>
+      <span class="kw">this</span>.<span class="fn">loadProduct</span>(id!);
+    });
+
+    <span class="cmt">// METHOD 2 — @Input() binding (Angular 18, cleaner)</span>
+    <span class="cmt">// Just add: @Input() id!: string;</span>
+    <span class="cmt">// then call this.loadProduct(this.id) in ngOnInit</span>
+    <span class="cmt">// Requires withComponentInputBinding() in main.ts</span>
+  }
+
+  <span class="kw">private</span> <span class="fn">loadProduct</span>(id: <span class="kw">string</span>) {
+    <span class="kw">this</span>.loading.<span class="fn">set</span>(<span class="num">true</span>);
+    <span class="kw">this</span>.http.<span class="fn">get</span>&lt;<span class="kw">any</span>&gt;(<span class="str">`${this.API}/${id}`</span>).<span class="fn">subscribe</span>({
+      next:  (p)   <span class="op">=></span> { <span class="kw">this</span>.product.<span class="fn">set</span>(p); <span class="kw">this</span>.loading.<span class="fn">set</span>(<span class="num">false</span>); },
+      error: (err) <span class="op">=></span> {
+        <span class="kw">this</span>.loading.<span class="fn">set</span>(<span class="num">false</span>);
+        <span class="kw">if</span> (err.status <span class="op">===</span> <span class="num">404</span>) <span class="kw">this</span>.notFound.<span class="fn">set</span>(<span class="num">true</span>);
+      }
+    });
+  }
+}</pre>
+
+      <div class="file-label">product-detail.component.html</div>
+      <pre><span class="tag-h">&lt;div</span> <span class="attr">class</span>=<span class="val">"detail-page"</span><span class="tag-h">&gt;</span>
+
+  @if (loading()) {
+    <span class="tag-h">&lt;div</span> <span class="attr">class</span>=<span class="val">"loading"</span><span class="tag-h">&gt;</span>Loading product...<span class="tag-h">&lt;/div&gt;</span>
+  } @else if (notFound()) {
+    <span class="tag-h">&lt;div</span> <span class="attr">class</span>=<span class="val">"not-found"</span><span class="tag-h">&gt;</span>
+      <span class="tag-h">&lt;h2&gt;</span>Product not found<span class="tag-h">&lt;/h2&gt;</span>
+      <span class="tag-h">&lt;a</span> <span class="attr">routerLink</span>=<span class="val">"/products"</span><span class="tag-h">&gt;</span>← Back to catalogue<span class="tag-h">&lt;/a&gt;</span>
+    <span class="tag-h">&lt;/div&gt;</span>
+  } @else if (product()) {
+    <span class="tag-h">&lt;h1&gt;</span>{{ product().name }}<span class="tag-h">&lt;/h1&gt;</span>
+    <span class="tag-h">&lt;p</span> <span class="attr">class</span>=<span class="val">"price"</span><span class="tag-h">&gt;</span>{{ product().price | currency }}<span class="tag-h">&lt;/p&gt;</span>
+    <span class="tag-h">&lt;p&gt;</span>{{ product().description }}<span class="tag-h">&lt;/p&gt;</span>
+    <span class="tag-h">&lt;a</span> <span class="attr">routerLink</span>=<span class="val">"/products"</span><span class="tag-h">&gt;</span>← Back<span class="tag-h">&lt;/a&gt;</span>
+  }
+
+<span class="tag-h">&lt;/div&gt;</span></pre>
+
+      <div class="file-label">product-list.component.ts — navigate to detail</div>
+      <pre><span class="cmt">// In the product list, clicking a card navigates to /products/:id</span>
+<span class="cmt">// Two ways to do this:</span>
+
+<span class="cmt">// 1. In HTML with routerLink (simplest)</span>
+<span class="tag-h">&lt;a</span> <span class="attr">[routerLink]</span>=<span class="val">"['/products', product.id]"</span><span class="tag-h">&gt;</span>View Details<span class="tag-h">&lt;/a&gt;</span>
+
+<span class="cmt">// 2. Programmatically in TypeScript</span>
+<span class="kw">private</span> router <span class="op">=</span> <span class="fn">inject</span>(<span class="cls">Router</span>);
+
+<span class="fn">goToProduct</span>(id: <span class="kw">number</span>) {
+  <span class="kw">this</span>.router.<span class="fn">navigate</span>([<span class="str">'/products'</span>, id]);
+  <span class="cmt">// navigates to /products/5 if id is 5</span>
+}</pre>
+    </div>
+  </div>
+
+  <!-- Section 4: Run it -->
+  <div class="section">
+    <div class="sec-header" onclick="toggle(this)">
+      <div class="sec-num">04</div>
+      <div class="sec-title">Run It & Bonus Challenges</div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="sec-body">
+      <ul class="body-list">
+        <li><strong>Backend:</strong> <code style="font-family:'IBM Plex Mono',monospace;color:var(--accent)">mvn spring-boot:run</code> → port 8080. DataSeeder auto-populates 3 products.</li>
+        <li><strong>Frontend:</strong> <code style="font-family:'IBM Plex Mono',monospace;color:var(--accent)">ng serve</code> → port 4200</li>
+        <li><strong>Test routing:</strong> Visit <code style="font-family:'IBM Plex Mono',monospace;color:var(--route)">/products</code> → click a product → URL changes to <code style="font-family:'IBM Plex Mono',monospace;color:var(--route)">/products/1</code></li>
+        <li><strong>Test 404:</strong> Visit <code style="font-family:'IBM Plex Mono',monospace;color:var(--route)">/products/999</code> — Spring returns 404 → Angular shows "not found"</li>
+        <li><strong>Test wildcard:</strong> Visit <code style="font-family:'IBM Plex Mono',monospace;color:var(--route)">/anything-random</code> → NotFoundComponent renders</li>
+        <li><strong>Bonus 1:</strong> Add category filter — <code style="font-family:'IBM Plex Mono',monospace;color:var(--accent)">/products?category=Electronics</code> using <code style="font-family:'IBM Plex Mono',monospace">@RequestParam</code> in Spring + queryParamMap in Angular</li>
+        <li><strong>Bonus 2:</strong> Add a route guard — <code style="font-family:'IBM Plex Mono',monospace;color:var(--accent)">canActivate</code> that redirects to home if product ID is not a number</li>
+        <li><strong>Bonus 3:</strong> Add breadcrumbs — Home → Products → Product Name using router events</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-left">Day 03 / Angular Routing + Spring @PathVariable</div>
+    <div class="footer-next">Tomorrow — Day 04: Angular Services + Spring Service Layer & Exception Handling →</div>
+  </div>
+
+</div>
+
+<script>
+  function toggle(header) {
+    header.parentElement.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
